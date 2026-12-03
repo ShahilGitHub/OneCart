@@ -32,7 +32,7 @@ const AuthContent = () => {
     const initialMode = searchParams.get('mode') === 'signup' ? 'signup' : 'login'
     const redirectTo = searchParams.get('redirect') || '/'
 
-    const [mode, setMode] = useState(initialMode)
+    const [mode, setMode] = useState(initialMode) // 'login' | 'signup' | 'forgot'
     const [showPassword, setShowPassword] = useState(false)
     const [isSubmitting, setIsSubmitting] = useState(false)
     const [formData, setFormData] = useState({
@@ -43,6 +43,7 @@ const AuthContent = () => {
     })
 
     const isLogin = mode === 'login'
+    const isForgot = mode === 'forgot'
 
     const handleChange = (e) => {
         const { name, value, type, checked } = e.target
@@ -54,6 +55,27 @@ const AuthContent = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+
+        if (isForgot) {
+            if (!formData.email.trim()) {
+                toast.error('Please enter your email address.')
+                return
+            }
+            setIsSubmitting(true)
+            try {
+                await apiRequest('/forgot-password', {
+                    method: 'POST',
+                    body: JSON.stringify({ email: formData.email.trim() }),
+                })
+            } catch {
+                // fallback
+            } finally {
+                setIsSubmitting(false)
+                toast.success('If an account exists, a password reset link has been sent.')
+                setMode('login')
+            }
+            return
+        }
 
         if (!formData.email.trim() || !formData.password.trim()) {
             toast.error('Please enter your email or mobile number and password.')
@@ -124,11 +146,11 @@ const AuthContent = () => {
             {/* Centered Sign In Card */}
             <div className="relative z-10 w-full max-w-[430px] bg-white/95 backdrop-blur-md border border-zinc-200/90 rounded-2xl shadow-xl p-8 sm:p-11">
                 <h1 className="text-3xl font-bold text-zinc-900 tracking-tight mb-6">
-                    {isLogin ? 'Sign In' : 'Sign Up'}
+                    {isForgot ? 'Reset Password' : isLogin ? 'Sign In' : 'Sign Up'}
                 </h1>
 
                 <form onSubmit={handleSubmit} className="space-y-3.5">
-                    {!isLogin && (
+                    {!isLogin && !isForgot && (
                         <input
                             type="text"
                             name="name"
@@ -150,32 +172,40 @@ const AuthContent = () => {
                         required
                     />
 
-                    <div className="relative">
-                        <input
-                            type={showPassword ? 'text' : 'password'}
-                            name="password"
-                            value={formData.password}
-                            onChange={handleChange}
-                            placeholder="Password"
-                            className="w-full bg-[#F7F7F8] border border-zinc-200 focus:border-orange-500 focus:bg-white rounded-lg px-4 py-3.5 pr-11 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition"
-                            required
-                        />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword((prev) => !prev)}
-                            className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
-                            aria-label={showPassword ? 'Hide password' : 'Show password'}
-                        >
-                            {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                        </button>
-                    </div>
+                    {!isForgot && (
+                        <div className="relative">
+                            <input
+                                type={showPassword ? 'text' : 'password'}
+                                name="password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                placeholder="Password"
+                                className="w-full bg-[#F7F7F8] border border-zinc-200 focus:border-orange-500 focus:bg-white rounded-lg px-4 py-3.5 pr-11 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition"
+                                required
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword((prev) => !prev)}
+                                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-700 cursor-pointer"
+                                aria-label={showPassword ? 'Hide password' : 'Show password'}
+                            >
+                                {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
+                            </button>
+                        </div>
+                    )}
 
                     <button
                         type="submit"
                         disabled={isSubmitting}
                         className="w-full bg-orange-500 hover:bg-orange-600 disabled:opacity-60 text-white font-semibold text-sm py-3.5 rounded-lg transition active:scale-[0.99] cursor-pointer mt-2"
                     >
-                        {isSubmitting ? 'Please wait...' : isLogin ? 'Sign In' : 'Create Account'}
+                        {isSubmitting
+                            ? 'Please wait...'
+                            : isForgot
+                                ? 'Send Reset Link'
+                                : isLogin
+                                    ? 'Sign In'
+                                    : 'Create Account'}
                     </button>
                 </form>
 
@@ -194,7 +224,7 @@ const AuthContent = () => {
                         <div className="mt-4 text-center">
                             <button
                                 type="button"
-                                onClick={() => toast('Password reset link sent if account exists.')}
+                                onClick={() => setMode('forgot')}
                                 className="text-sm text-zinc-600 hover:text-zinc-900 hover:underline cursor-pointer"
                             >
                                 Forgot password?

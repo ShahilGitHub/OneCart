@@ -81,10 +81,10 @@ const Navbar = () => {
 
                         {isAuthenticated && user ? (
                             <div className="flex items-center gap-2">
-                                <span className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 bg-zinc-100 px-3.5 py-2 rounded-full">
+                                <Link href="/profile" className="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-zinc-700 bg-zinc-100 hover:bg-zinc-200/70 px-3.5 py-2 rounded-full transition">
                                     <User size={14} className="text-orange-500" />
                                     {user.name}
-                                </span>
+                                </Link>
                                 <button
                                     type="button"
                                     onClick={handleLogout}
