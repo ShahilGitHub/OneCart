@@ -7,7 +7,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Counter from "@/components/ui/Counter";
 import Rating from "@/components/ui/Rating";
-import { CURRENCY, getAverageRating, getExactAverageRating, getDiscountPercent } from "@/lib/utils";
+import { CURRENCY, formatPrice, getAverageRating, getExactAverageRating, getDiscountPercent } from "@/lib/utils";
 import { useDispatch, useSelector } from "react-redux";
 
 const ProductDetails = ({ product }) => {
@@ -39,8 +39,8 @@ const ProductDetails = ({ product }) => {
                         </div>
                     ))}
                 </div>
-                <div className="flex justify-center items-center h-100 sm:size-113 bg-slate-100 rounded-lg ">
-                    <Image src={mainImage} alt="" width={250} height={250} />
+                <div className="flex justify-center items-center h-96 sm:size-[440px] bg-[#F7F7F8] rounded-2xl p-8">
+                    <Image src={mainImage} alt={product.name} width={450} height={450} className="max-h-[85%] max-w-[85%] w-auto h-auto object-contain mix-blend-multiply" />
                 </div>
             </div>
             <div className="flex-1">
@@ -50,8 +50,8 @@ const ProductDetails = ({ product }) => {
                     <p className="text-sm ml-2.5 text-zinc-500 font-medium">{exactRating} · {product.rating.length} Reviews</p>
                 </div>
                 <div className="flex items-start my-6 gap-3 text-2xl font-semibold text-slate-800">
-                    <p> {currency}{product.price} </p>
-                    <p className="text-xl text-slate-500 line-through">{currency}{product.mrp}</p>
+                    <p> {currency}{formatPrice(product.price)} </p>
+                    <p className="text-xl text-slate-500 line-through">{currency}{formatPrice(product.mrp)}</p>
                 </div>
                 <div className="flex items-center gap-2 text-slate-500">
                     <TagIcon size={14} />

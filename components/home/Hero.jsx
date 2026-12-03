@@ -1,6 +1,6 @@
 'use client'
 import { assets } from '@/assets/assets'
-import { CURRENCY } from '@/lib/utils'
+import { CURRENCY, formatPrice } from '@/lib/utils'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import Image from 'next/image'
 import Link from 'next/link'
@@ -60,7 +60,7 @@ const Hero = () => {
                             New Release
                         </span>
                         <h1 className='text-3xl sm:text-5xl font-bold tracking-tight leading-[1.1] mt-4'>
-                            iPhone 17 Pro
+                            iPhone 18 Pro
                         </h1>
                         <p className='text-sm text-slate-300 mt-3 leading-relaxed max-w-xs'>
                             All-day battery, pro-grade triple camera system, and titanium durability — built for what&apos;s next.
@@ -80,13 +80,13 @@ const Hero = () => {
                     {/* Price Starburst Badge */}
                     <div className='hidden sm:flex absolute top-8 right-8 z-20 size-20 rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-zinc-950 flex-col items-center justify-center shadow-lg rotate-12'>
                         <span className='text-[9px] font-bold uppercase tracking-wider'>Only</span>
-                        <span className='text-base font-extrabold leading-none'>{CURRENCY}1099</span>
+                        <span className='text-sm font-extrabold leading-none'>{CURRENCY}{formatPrice(134900)}</span>
                     </div>
 
                     {/* Hero Product Image */}
                     <Image
                         src={assets.product_img8}
-                        alt='Apple iPhone 17 Pro'
+                        alt='Apple iPhone 18 Pro'
                         className='sm:absolute bottom-4 right-4 md:right-14 w-52 sm:w-64 lg:w-72 object-contain drop-shadow-[0_20px_35px_rgba(0,0,0,0.6)] group-hover:scale-103 transition-transform duration-300 mt-6 sm:mt-0 mx-auto'
                     />
                 </div>

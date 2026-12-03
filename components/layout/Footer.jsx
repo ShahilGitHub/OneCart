@@ -114,7 +114,7 @@ const Footer = () => {
                 <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
                     <p>Copyright 2025 © OneCart. All Rights Reserved.</p>
                     <div className="flex items-center gap-2">
-                        {["VISA", "Mastercard", "Apple Pay", "PayPal"].map((method) => (
+                        {["UPI", "RuPay", "VISA", "Mastercard", "Razorpay"].map((method) => (
                             <span key={method} className="bg-zinc-900 border border-zinc-800 text-zinc-300 px-2.5 py-1 rounded text-[10px] font-medium">
                                 {method}
                             </span>

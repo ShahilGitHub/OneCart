@@ -15,10 +15,10 @@ const SORT_OPTIONS = [
 
 const PRICE_RANGES = [
     { label: "All Prices", min: 0, max: Infinity },
-    { label: "Under $50", min: 0, max: 50 },
-    { label: "$50 – $200", min: 50, max: 200 },
-    { label: "$200 – $600", min: 200, max: 600 },
-    { label: "Over $600", min: 600, max: Infinity },
+    { label: "Under ₹5,000", min: 0, max: 5000 },
+    { label: "₹5,000 – ₹25,000", min: 5000, max: 25000 },
+    { label: "₹25,000 – ₹75,000", min: 25000, max: 75000 },
+    { label: "Above ₹75,000", min: 75000, max: Infinity },
 ]
 
 function ShopContent() {
