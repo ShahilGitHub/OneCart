@@ -1,6 +1,6 @@
 'use client'
 import { Suspense, useState, useMemo } from "react"
-import ProductCard from "@/components/ProductCard"
+import ProductCard from "@/components/product/ProductCard"
 import { MoveLeftIcon, SlidersHorizontalIcon, XIcon, ChevronDownIcon } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 import { useSelector } from "react-redux"
@@ -10,6 +10,7 @@ const SORT_OPTIONS = [
     { label: "Price: Low to High", value: "price_asc" },
     { label: "Price: High to Low", value: "price_desc" },
     { label: "Top Rated", value: "rating" },
+    { label: "Biggest Discount", value: "discount" },
 ]
 
 const PRICE_RANGES = [
@@ -23,9 +24,13 @@ const PRICE_RANGES = [
 function ShopContent() {
     const searchParams = useSearchParams()
     const search = searchParams.get('search')
+    const initialCategory = searchParams.get('category')
+    const initialSort = searchParams.get('sort') || "newest"
+    const wishlistOnly = searchParams.get('wishlist') === 'true'
     const router = useRouter()
 
     const products = useSelector(state => state.product.list)
+    const wishlistIds = useSelector(state => state.wishlist.items)
 
     // derive unique categories from product list
     const categories = useMemo(() => {
@@ -33,9 +38,11 @@ function ShopContent() {
         return cats.sort()
     }, [products])
 
-    const [selectedCategories, setSelectedCategories] = useState([])
+    const [selectedCategories, setSelectedCategories] = useState(
+        initialCategory ? [initialCategory] : []
+    )
     const [selectedPriceRange, setSelectedPriceRange] = useState(0) // index into PRICE_RANGES
-    const [sortBy, setSortBy] = useState("newest")
+    const [sortBy, setSortBy] = useState(initialSort)
     const [filtersOpen, setFiltersOpen] = useState(false)
 
     const toggleCategory = (cat) => {
@@ -57,6 +64,10 @@ function ShopContent() {
             ? products.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))
             : [...products]
 
+        if (wishlistOnly) {
+            result = result.filter(p => wishlistIds.includes(p.id))
+        }
+
         if (selectedCategories.length > 0) {
             result = result.filter(p => selectedCategories.includes(p.category))
         }
@@ -68,6 +79,9 @@ function ShopContent() {
 
         if (sortBy === "price_asc") result.sort((a, b) => a.price - b.price)
         else if (sortBy === "price_desc") result.sort((a, b) => b.price - a.price)
+        else if (sortBy === "discount") {
+            result.sort((a, b) => ((b.mrp - b.price) / (b.mrp || 1)) - ((a.mrp - a.price) / (a.mrp || 1)))
+        }
         else if (sortBy === "rating") {
             result.sort((a, b) => {
                 const avgA = a.rating.reduce((s, r) => s + r.rating, 0) / a.rating.length
@@ -78,7 +92,7 @@ function ShopContent() {
         // "newest" keeps original order
 
         return result
-    }, [products, search, selectedCategories, selectedPriceRange, sortBy])
+    }, [products, search, wishlistOnly, wishlistIds, selectedCategories, selectedPriceRange, sortBy])
 
     return (
         <div className="min-h-[70vh] mx-6">
@@ -101,7 +115,7 @@ function ShopContent() {
                             <select
                                 value={sortBy}
                                 onChange={e => setSortBy(e.target.value)}
-                                className="appearance-none pl-3 pr-8 py-2 text-sm border border-slate-200 rounded-lg bg-white text-slate-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-green-400"
+                                className="appearance-none pl-3 pr-8 py-2 text-sm border border-zinc-200 rounded-xl bg-white text-zinc-700 cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-400"
                             >
                                 {SORT_OPTIONS.map(opt => (
                                     <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -145,7 +159,7 @@ function ShopContent() {
                         {hasActiveFilters && (
                             <button
                                 onClick={clearFilters}
-                                className="text-xs text-green-600 hover:underline mb-4 block"
+                                className="text-xs text-orange-600 font-medium hover:underline mb-4 block cursor-pointer"
                             >
                                 Clear all filters
                             </button>
@@ -161,7 +175,7 @@ function ShopContent() {
                                             type="checkbox"
                                             checked={selectedCategories.includes(cat)}
                                             onChange={() => toggleCategory(cat)}
-                                            className="accent-green-500 w-3.5 h-3.5 cursor-pointer"
+                                            className="accent-orange-500 w-3.5 h-3.5 cursor-pointer"
                                         />
                                         <span className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">
                                             {cat}
@@ -182,7 +196,7 @@ function ShopContent() {
                                             name="price"
                                             checked={selectedPriceRange === idx}
                                             onChange={() => setSelectedPriceRange(idx)}
-                                            className="accent-green-500 w-3.5 h-3.5 cursor-pointer"
+                                            className="accent-orange-500 w-3.5 h-3.5 cursor-pointer"
                                         />
                                         <span className="text-sm text-slate-600 group-hover:text-slate-900 transition-colors">
                                             {range.label}
@@ -204,16 +218,16 @@ function ShopContent() {
                     {/* Product grid */}
                     <div className="flex-1">
                         {filteredProducts.length > 0 ? (
-                            <div className="grid grid-cols-2 sm:flex flex-wrap gap-6 xl:gap-12">
+                            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
                                 {filteredProducts.map(product => (
                                     <ProductCard key={product.id} product={product} />
                                 ))}
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center h-64 text-slate-400">
+                            <div className="flex flex-col items-center justify-center h-64 text-zinc-400">
                                 <SlidersHorizontalIcon size={36} className="mb-3 opacity-40" />
                                 <p className="text-lg font-medium">No products match your filters</p>
-                                <button onClick={clearFilters} className="mt-3 text-sm text-green-600 hover:underline">
+                                <button onClick={clearFilters} className="mt-3 text-sm text-orange-600 hover:underline cursor-pointer">
                                     Clear filters
                                 </button>
                             </div>
