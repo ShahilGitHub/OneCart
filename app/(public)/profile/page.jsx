@@ -1,15 +1,18 @@
 'use client'
-import React from 'react'
+import React, { useState } from 'react'
 import Link from 'next/link'
 import { useDispatch, useSelector } from 'react-redux'
-import { LifeBuoy, Lock, LogOut, MapPin, Package, User } from 'lucide-react'
+import { LifeBuoy, Lock, LogOut, MapPin, Package, Plus, Trash2, User } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { logout } from '@/lib/features/auth/authSlice'
+import { removeAddress, setDefaultAddress } from '@/lib/features/address/addressSlice'
+import AddressModal from '@/components/cart/AddressModal'
 
 export default function ProfilePage() {
     const dispatch = useDispatch()
     const { user, isAuthenticated, hydrated } = useSelector((state) => state.auth)
     const addresses = useSelector((state) => state.address.list)
+    const [showAddressModal, setShowAddressModal] = useState(false)
 
     if (hydrated && !isAuthenticated) {
         return (
@@ -62,16 +65,73 @@ export default function ProfilePage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="bg-white border border-zinc-200/80 rounded-2xl p-6">
-                        <h2 className="text-base font-semibold text-zinc-900 flex items-center gap-2 mb-4">
-                            <MapPin size={17} className="text-orange-500" /> Saved Addresses ({addresses.length})
-                        </h2>
+                        <div className="flex items-center justify-between mb-4">
+                            <h2 className="text-base font-semibold text-zinc-900 flex items-center gap-2">
+                                <MapPin size={17} className="text-orange-500" /> Saved Addresses ({addresses.length})
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={() => setShowAddressModal(true)}
+                                className="inline-flex items-center gap-1 text-xs font-medium text-orange-600 hover:text-orange-700 bg-orange-50 px-3 py-1.5 rounded-full transition cursor-pointer"
+                            >
+                                <Plus size={14} /> Add New
+                            </button>
+                        </div>
                         <div className="space-y-3 text-sm text-zinc-600">
-                            {addresses.map((addr, i) => (
-                                <div key={i} className="bg-[#F7F7F8] rounded-xl p-3.5 border border-zinc-200/60">
-                                    <p className="font-medium text-zinc-800">{addr.name}</p>
-                                    <p className="text-xs text-zinc-500 mt-0.5">{addr.street}, {addr.city}, {addr.state} {addr.zip}</p>
-                                </div>
-                            ))}
+                            {addresses.length === 0 ? (
+                                <p className="text-xs text-zinc-400 py-4 text-center border border-dashed border-zinc-200 rounded-xl">
+                                    No saved addresses yet. Add one for faster checkout.
+                                </p>
+                            ) : (
+                                addresses.map((addr, i) => (
+                                    <div key={addr.id || i} className="bg-[#F7F7F8] rounded-xl p-3.5 border border-zinc-200/60 flex items-start justify-between gap-3">
+                                        <div>
+                                            <div className="flex items-center gap-2">
+                                                <p className="font-medium text-zinc-800">{addr.name}</p>
+                                                {addr.label && (
+                                                    <span className="text-[10px] font-medium bg-white border border-zinc-200 text-zinc-600 px-2 py-0.5 rounded-full">
+                                                        {addr.label}
+                                                    </span>
+                                                )}
+                                                {addr.isDefault && (
+                                                    <span className="text-[10px] font-semibold bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full">
+                                                        Default
+                                                    </span>
+                                                )}
+                                            </div>
+                                            <p className="text-xs text-zinc-500 mt-1">
+                                                {addr.street}, {addr.city}, {addr.state} {addr.zip}, {addr.country || 'India'}
+                                            </p>
+                                            {addr.phone && <p className="text-xs text-zinc-400 mt-0.5">{addr.phone}</p>}
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                            {!addr.isDefault && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        dispatch(setDefaultAddress(addr.id || i))
+                                                        toast.success('Default address updated')
+                                                    }}
+                                                    className="text-[11px] font-medium text-zinc-600 hover:text-orange-600 cursor-pointer"
+                                                >
+                                                    Set Default
+                                                </button>
+                                            )}
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    dispatch(removeAddress(addr.id || i))
+                                                    toast.success('Address removed')
+                                                }}
+                                                className="text-zinc-400 hover:text-rose-500 p-1 transition cursor-pointer"
+                                                aria-label="Remove address"
+                                            >
+                                                <Trash2 size={14} />
+                                            </button>
+                                        </div>
+                                    </div>
+                                ))
+                            )}
                         </div>
                     </div>
 
@@ -93,6 +153,7 @@ export default function ProfilePage() {
                     </div>
                 </div>
             </div>
+            {showAddressModal && <AddressModal setShowAddressModal={setShowAddressModal} />}
         </div>
     )
 }

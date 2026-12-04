@@ -1,6 +1,6 @@
 'use client'
-import { dummyStoreDashboardData } from "@/assets/assets"
 import Loading from "@/components/ui/Loading"
+import { apiRequest } from "@/lib/api"
 import { CircleDollarSignIcon, ShoppingBasketIcon, StarIcon, TagsIcon } from "lucide-react"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
@@ -28,8 +28,24 @@ export default function Dashboard() {
     ]
 
     const fetchDashboardData = async () => {
-        setDashboardData(dummyStoreDashboardData)
-        setLoading(false)
+        try {
+            const [productsRes, ordersRes] = await Promise.all([
+                apiRequest('/products').catch(() => ({ products: [] })),
+                apiRequest('/orders').catch(() => ({ orders: [] })),
+            ])
+            const orders = ordersRes.orders || []
+            const totalEarnings = orders.reduce((sum, o) => sum + Number(o.total_amount ?? o.total ?? 0), 0)
+            setDashboardData({
+                totalProducts: (productsRes.products || []).length,
+                totalEarnings,
+                totalOrders: orders.length,
+                ratings: [],
+            })
+        } catch {
+            setDashboardData({ totalProducts: 0, totalEarnings: 0, totalOrders: 0, ratings: [] })
+        } finally {
+            setLoading(false)
+        }
     }
 
     useEffect(() => {

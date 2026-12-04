@@ -5,7 +5,7 @@ import Link from "next/link"
 import { ArrowRightIcon } from "lucide-react"
 import SellerNavbar from "./StoreNavbar"
 import SellerSidebar from "./StoreSidebar"
-import { dummyStoreData } from "@/assets/assets"
+import { assets } from "@/assets/assets"
 
 const StoreLayout = ({ children }) => {
 
@@ -16,7 +16,13 @@ const StoreLayout = ({ children }) => {
 
     const fetchIsSeller = async () => {
         setIsSeller(true)
-        setStoreInfo(dummyStoreData)
+        setStoreInfo({
+            name: 'OneCart Official',
+            username: 'onecart',
+            email: 'support@onecart.in',
+            address: 'Bengaluru, Karnataka, India',
+            logo: assets.logo,
+        })
         setLoading(false)
     }
 

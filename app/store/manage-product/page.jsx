@@ -3,17 +3,18 @@ import { useEffect, useState } from "react"
 import { toast } from "react-hot-toast"
 import Image from "next/image"
 import Loading from "@/components/ui/Loading"
-import { productDummyData } from "@/assets/assets"
+import { useSelector } from "react-redux"
 
 export default function StoreManageProducts() {
 
     const currency = process.env.NEXT_PUBLIC_CURRENCY_SYMBOL || '₹'
 
+    const catalogProducts = useSelector(state => state.product.list)
     const [loading, setLoading] = useState(true)
     const [products, setProducts] = useState([])
 
     const fetchProducts = async () => {
-        setProducts(productDummyData)
+        setProducts(catalogProducts)
         setLoading(false)
     }
 

@@ -2,52 +2,97 @@
 import { XIcon } from "lucide-react"
 import { useState } from "react"
 import { toast } from "react-hot-toast"
+import { useDispatch } from "react-redux"
+import { addAddress } from "@/lib/features/address/addressSlice"
 
-const AddressModal = ({ setShowAddressModal }) => {
+const AddressModal = ({ setShowAddressModal, onSaved }) => {
+    const dispatch = useDispatch()
 
     const [address, setAddress] = useState({
+        label: 'Home',
         name: '',
         email: '',
         street: '',
         city: '',
         state: '',
         zip: '',
-        country: '',
-        phone: ''
+        country: 'India',
+        phone: '',
+        isDefault: true,
     })
 
     const handleAddressChange = (e) => {
+        const { name, value, type, checked } = e.target
         setAddress({
             ...address,
-            [e.target.name]: e.target.value
+            [name]: type === 'checkbox' ? checked : value
         })
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-
+        const newAddress = {
+            ...address,
+            id: `addr_${Date.now()}`,
+        }
+        dispatch(addAddress(newAddress))
+        toast.success('Address saved!')
+        if (onSaved) onSaved(newAddress)
         setShowAddressModal(false)
     }
 
     return (
-        <form onSubmit={e => toast.promise(handleSubmit(e), { loading: 'Adding Address...' })} className="fixed inset-0 z-50 bg-white/60 backdrop-blur h-screen flex items-center justify-center">
-            <div className="flex flex-col gap-5 text-slate-700 w-full max-w-sm mx-6">
-                <h2 className="text-3xl ">Add New <span className="font-semibold">Address</span></h2>
-                <input name="name" onChange={handleAddressChange} value={address.name} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="text" placeholder="Enter your name" required />
-                <input name="email" onChange={handleAddressChange} value={address.email} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="email" placeholder="Email address" required />
-                <input name="street" onChange={handleAddressChange} value={address.street} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="text" placeholder="Street" required />
-                <div className="flex gap-4">
-                    <input name="city" onChange={handleAddressChange} value={address.city} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="text" placeholder="City" required />
-                    <input name="state" onChange={handleAddressChange} value={address.state} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="text" placeholder="State" required />
+        <form onSubmit={handleSubmit} className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs h-screen flex items-center justify-center p-4">
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-xl p-6 flex flex-col gap-3.5 text-slate-700 w-full max-w-md relative">
+                <button
+                    type="button"
+                    onClick={() => setShowAddressModal(false)}
+                    className="absolute top-4 right-4 text-slate-400 hover:text-slate-700 cursor-pointer"
+                    aria-label="Close address modal"
+                >
+                    <XIcon size={22} />
+                </button>
+                <h2 className="text-2xl font-medium">Add Saved <span className="font-semibold text-orange-500">Address</span></h2>
+
+                <div className="flex gap-2">
+                    {['Home', 'Work', 'Other'].map((lbl) => (
+                        <button
+                            key={lbl}
+                            type="button"
+                            onClick={() => setAddress({ ...address, label: lbl })}
+                            className={`px-3 py-1 rounded-full text-xs font-medium border transition ${
+                                address.label === lbl
+                                    ? 'bg-orange-500 text-white border-orange-500'
+                                    : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'
+                            }`}
+                        >
+                            {lbl}
+                        </button>
+                    ))}
                 </div>
-                <div className="flex gap-4">
-                    <input name="zip" onChange={handleAddressChange} value={address.zip} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="number" placeholder="Zip code" required />
-                    <input name="country" onChange={handleAddressChange} value={address.country} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="text" placeholder="Country" required />
+
+                <input name="name" onChange={handleAddressChange} value={address.name} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="text" placeholder="Full Name" required />
+                <input name="email" onChange={handleAddressChange} value={address.email} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="email" placeholder="Email Address" required />
+                <input name="street" onChange={handleAddressChange} value={address.street} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="text" placeholder="House / Flat No., Street, Area" required />
+                <div className="flex gap-3">
+                    <input name="city" onChange={handleAddressChange} value={address.city} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="text" placeholder="City" required />
+                    <input name="state" onChange={handleAddressChange} value={address.state} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="text" placeholder="State" required />
                 </div>
-                <input name="phone" onChange={handleAddressChange} value={address.phone} className="p-2 px-4 outline-none border border-slate-200 rounded w-full" type="text" placeholder="Phone" required />
-                <button className="bg-slate-800 text-white text-sm font-medium py-2.5 rounded-md hover:bg-slate-900 active:scale-95 transition-all">SAVE ADDRESS</button>
+                <div className="flex gap-3">
+                    <input name="zip" onChange={handleAddressChange} value={address.zip} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="text" placeholder="PIN Code" required />
+                    <input name="country" onChange={handleAddressChange} value={address.country} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="text" placeholder="Country" required />
+                </div>
+                <input name="phone" onChange={handleAddressChange} value={address.phone} className="p-2.5 px-3.5 text-sm outline-none border border-slate-200 rounded-lg w-full focus:border-orange-500" type="tel" placeholder="Phone Number" required />
+
+                <label className="flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                    <input type="checkbox" name="isDefault" checked={address.isDefault} onChange={handleAddressChange} className="accent-orange-500" />
+                    Set as default delivery address
+                </label>
+
+                <button type="submit" className="bg-slate-800 text-white text-sm font-medium py-2.5 rounded-lg hover:bg-slate-900 active:scale-95 transition-all cursor-pointer">
+                    SAVE ADDRESS
+                </button>
             </div>
-            <XIcon size={30} className="absolute top-5 right-5 text-slate-500 hover:text-slate-700 cursor-pointer" onClick={() => setShowAddressModal(false)} />
         </form>
     )
 }

@@ -5,7 +5,7 @@ import { useSelector } from "react-redux";
 import Link from "next/link";
 import { Lock } from "lucide-react";
 import OrderItem from "@/components/orders/OrderItem";
-import { orderDummyData } from "@/assets/assets";
+import { apiRequest } from "@/lib/api";
 
 export default function Orders() {
 
@@ -13,8 +13,14 @@ export default function Orders() {
     const { isAuthenticated, hydrated } = useSelector(state => state.auth);
 
     useEffect(() => {
-        setOrders(orderDummyData)
-    }, []);
+        if (!isAuthenticated) {
+            setOrders([]);
+            return;
+        }
+        apiRequest('/orders')
+            .then((res) => setOrders(res.orders || []))
+            .catch(() => setOrders([]));
+    }, [isAuthenticated]);
 
     if (hydrated && !isAuthenticated) {
         return (

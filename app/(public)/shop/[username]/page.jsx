@@ -5,18 +5,27 @@ import { useEffect, useState } from "react"
 import { MailIcon, MapPinIcon } from "lucide-react"
 import Loading from "@/components/ui/Loading"
 import Image from "next/image"
-import { dummyStoreData, productDummyData } from "@/assets/assets"
+import { useSelector } from "react-redux"
+import { assets } from "@/assets/assets"
 
 export default function StoreShop() {
 
     const { username } = useParams()
+    const catalogProducts = useSelector(state => state.product.list)
     const [products, setProducts] = useState([])
     const [storeInfo, setStoreInfo] = useState(null)
     const [loading, setLoading] = useState(true)
 
     const fetchStoreData = async () => {
-        setStoreInfo(dummyStoreData)
-        setProducts(productDummyData)
+        setStoreInfo({
+            name: 'OneCart Official',
+            username: username || 'onecart',
+            description: 'Official OneCart India electronics & gadgets storefront.',
+            email: 'support@onecart.in',
+            address: 'Bengaluru, Karnataka, India',
+            logo: assets.logo,
+        })
+        setProducts(catalogProducts)
         setLoading(false)
     }
 

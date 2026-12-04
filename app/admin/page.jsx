@@ -1,5 +1,4 @@
 'use client'
-import { dummyAdminDashboardData } from "@/assets/assets"
 import Loading from "@/components/ui/Loading"
 import OrdersAreaChart from "@/components/orders/OrdersAreaChart"
 import { apiRequest } from "@/lib/api"
@@ -52,25 +51,35 @@ export default function AdminDashboard() {
 
     const fetchMonitoringData = async () => {
         try {
-            const [healthRes, metricsRes, issuesRes, paymentsRes, logsRes] = await Promise.all([
-                apiRequest('/health').catch(() => ({ status: 'DEGRADED', cpuPercent: 95.4, latencyMs: 2000 })),
-                apiRequest('/monitoring/metrics'),
-                apiRequest('/support/issues'),
-                apiRequest('/payments'),
-                apiRequest('/monitoring/logs'),
+            const [healthRes, metricsRes, issuesRes, paymentsRes, logsRes, ordersRes, productsRes] = await Promise.all([
+                apiRequest('/health').catch(() => ({ status: 'DEGRADED', cpuPercent: 0, latencyMs: 0 })),
+                apiRequest('/monitoring/metrics').catch(() => ({})),
+                apiRequest('/support/issues').catch(() => ({ issues: [] })),
+                apiRequest('/payments').catch(() => ({ payments: [] })),
+                apiRequest('/monitoring/logs').catch(() => ({ logs: [] })),
+                apiRequest('/orders').catch(() => ({ orders: [] })),
+                apiRequest('/products').catch(() => ({ products: [] })),
             ])
             setHealth(healthRes)
             if (metricsRes.metrics) setMetrics(metricsRes.metrics)
             setSupportIssues(issuesRes.issues || [])
             setPayments(paymentsRes.payments || [])
             setLogs(logsRes.logs || [])
+            const allOrders = ordersRes.orders || []
+            const revenue = allOrders.reduce((sum, o) => sum + Number(o.total_amount ?? o.total ?? 0), 0)
+            setDashboardData({
+                products: (productsRes.products || []).length,
+                revenue,
+                orders: allOrders.length,
+                stores: 1,
+                allOrders,
+            })
         } catch {
-            setHealth({ status: 'DEMO_OFFLINE', cpuPercent: 21.8, latencyMs: 42 })
+            setHealth({ status: 'OFFLINE', cpuPercent: 0, latencyMs: 0 })
         }
     }
 
     useEffect(() => {
-        setDashboardData(dummyAdminDashboardData)
         fetchMonitoringData().finally(() => setLoading(false))
     }, [])
 

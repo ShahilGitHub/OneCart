@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useState } from "react"
 import Loading from "@/components/ui/Loading"
-import { orderDummyData } from "@/assets/assets"
+import { apiRequest } from "@/lib/api"
 
 export default function StoreOrders() {
     const [orders, setOrders] = useState([])
@@ -11,8 +11,14 @@ export default function StoreOrders() {
 
 
     const fetchOrders = async () => {
-       setOrders(orderDummyData)
-       setLoading(false)
+        try {
+            const res = await apiRequest('/orders')
+            setOrders(res.orders || [])
+        } catch {
+            setOrders([])
+        } finally {
+            setLoading(false)
+        }
     }
 
     const updateOrderStatus = async (orderId, status) => {

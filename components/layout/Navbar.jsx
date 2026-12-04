@@ -9,6 +9,7 @@ import { useDispatch, useSelector } from "react-redux";
 import toast from "react-hot-toast";
 import { hydrateAuth, logout } from "@/lib/features/auth/authSlice";
 import { hydrateWishlist } from "@/lib/features/wishlist/wishlistSlice";
+import { hydrateAddresses } from "@/lib/features/address/addressSlice";
 
 const Navbar = () => {
     const router = useRouter();
@@ -22,11 +23,13 @@ const Navbar = () => {
     const wishlistCount = useSelector(state => state.wishlist.items.length)
     const { user, isAuthenticated, hydrated } = useSelector(state => state.auth)
     const wishlistHydrated = useSelector(state => state.wishlist.hydrated)
+    const addressHydrated = useSelector(state => state.address.hydrated)
 
     useEffect(() => {
         if (!hydrated) dispatch(hydrateAuth())
         if (!wishlistHydrated) dispatch(hydrateWishlist())
-    }, [dispatch, hydrated, wishlistHydrated])
+        if (!addressHydrated) dispatch(hydrateAddresses())
+    }, [dispatch, hydrated, wishlistHydrated, addressHydrated])
 
     useEffect(() => {
         const handleClickOutside = (e) => {
