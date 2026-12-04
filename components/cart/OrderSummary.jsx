@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { useRouter } from 'next/navigation';
 import { apiRequest } from '@/lib/api';
 import { clearCart } from '@/lib/features/cart/cartSlice';
-import { CURRENCY } from '@/lib/utils';
+import { CURRENCY, formatPrice, getEstimatedDelivery } from '@/lib/utils';
 
 const loadRazorpayScript = () => {
     if (typeof window === 'undefined') return Promise.resolve(false);
@@ -32,6 +32,7 @@ const OrderSummary = ({ totalPrice, items }) => {
     const defaultSavedAddress = addressList.find(a => a.isDefault) || addressList[0] || null;
 
     const [paymentMethod, setPaymentMethod] = useState('RAZORPAY');
+    const [deliverySpeed, setDeliverySpeed] = useState('standard');
     const [selectedAddress, setSelectedAddress] = useState(null);
     const [sameAsShipping, setSameAsShipping] = useState(true);
     const [billingAddressText, setBillingAddressText] = useState('');
@@ -45,6 +46,11 @@ const OrderSummary = ({ totalPrice, items }) => {
         throw new Error('Invalid or expired coupon code');
     }
 
+    const shippingFee = deliverySpeed === 'express' ? 149 : totalPrice >= 999 ? 0 : 99;
+    const discountAmount = coupon ? Math.round((coupon.discount / 100) * totalPrice) : 0;
+    const finalTotal = Math.max(0, totalPrice - discountAmount + shippingFee);
+    const includedGst = Math.round(finalTotal - finalTotal / 1.18);
+
     const handlePlaceOrder = async (e) => {
         e.preventDefault();
         const shippingAddress = selectedAddress || defaultSavedAddress;
@@ -53,7 +59,7 @@ const OrderSummary = ({ totalPrice, items }) => {
             setShowAddressModal(true);
             return;
         }
-        const finalAmount = coupon ? Number((totalPrice - (coupon.discount / 100 * totalPrice)).toFixed(2)) : totalPrice;
+        const finalAmount = finalTotal;
         const billingAddress = sameAsShipping
             ? shippingAddress
             : { line1: billingAddressText || 'Billing Address Provided' };
@@ -222,16 +228,53 @@ const OrderSummary = ({ totalPrice, items }) => {
                 </div>
             </div>
             <div className='pb-4 border-b border-slate-200'>
-                <div className='flex justify-between'>
-                    <div className='flex flex-col gap-1 text-slate-400'>
-                        <p>Subtotal:</p>
-                        <p>Shipping:</p>
-                        {coupon && <p>Coupon:</p>}
+                {/* Delivery Speed */}
+                <div className='mb-4 pb-4 border-b border-slate-100'>
+                    <p className='text-xs font-semibold text-slate-600 mb-2'>Delivery Speed</p>
+                    <div className='space-y-1.5 text-xs'>
+                        <label className='flex items-center justify-between cursor-pointer text-slate-600'>
+                            <span className='flex items-center gap-2'>
+                                <input
+                                    type='radio'
+                                    name='deliverySpeed'
+                                    checked={deliverySpeed === 'standard'}
+                                    onChange={() => setDeliverySpeed('standard')}
+                                    className='accent-orange-500'
+                                />
+                                Standard ({getEstimatedDelivery((selectedAddress || defaultSavedAddress)?.zip, false)})
+                            </span>
+                            <span className='font-semibold text-emerald-600'>
+                                {totalPrice >= 999 ? 'Free' : `${currency}99`}
+                            </span>
+                        </label>
+                        <label className='flex items-center justify-between cursor-pointer text-slate-600'>
+                            <span className='flex items-center gap-2'>
+                                <input
+                                    type='radio'
+                                    name='deliverySpeed'
+                                    checked={deliverySpeed === 'express'}
+                                    onChange={() => setDeliverySpeed('express')}
+                                    className='accent-orange-500'
+                                />
+                                Express 1-Day ({getEstimatedDelivery((selectedAddress || defaultSavedAddress)?.zip, true)})
+                            </span>
+                            <span className='font-semibold text-slate-800'>{currency}149</span>
+                        </label>
                     </div>
-                    <div className='flex flex-col gap-1 font-medium text-right'>
-                        <p>{currency}{totalPrice.toLocaleString()}</p>
-                        <p>Free</p>
-                        {coupon && <p>{`-${currency}${(coupon.discount / 100 * totalPrice).toFixed(2)}`}</p>}
+                </div>
+
+                <div className='flex justify-between text-xs sm:text-sm'>
+                    <div className='flex flex-col gap-1.5 text-slate-500'>
+                        <p>Subtotal</p>
+                        <p>Delivery Charges</p>
+                        <p>GST (18% incl.)</p>
+                        {coupon && <p>Coupon Discount</p>}
+                    </div>
+                    <div className='flex flex-col gap-1.5 font-medium text-right text-slate-800'>
+                        <p>{currency}{formatPrice(totalPrice)}</p>
+                        <p className={shippingFee === 0 ? 'text-emerald-600' : ''}>{shippingFee === 0 ? 'Free' : `${currency}${shippingFee}`}</p>
+                        <p className='text-slate-500'>{currency}{formatPrice(includedGst)}</p>
+                        {coupon && <p className='text-emerald-600'>{`-${currency}${formatPrice(discountAmount)}`}</p>}
                     </div>
                 </div>
                 {
@@ -249,9 +292,9 @@ const OrderSummary = ({ totalPrice, items }) => {
                     )
                 }
             </div>
-            <div className='flex justify-between py-4'>
-                <p>Total:</p>
-                <p className='font-medium text-right'>{currency}{coupon ? (totalPrice - (coupon.discount / 100 * totalPrice)).toFixed(2) : totalPrice.toLocaleString()}</p>
+            <div className='flex justify-between py-4 text-base font-bold text-slate-900'>
+                <p>Order Total:</p>
+                <p className='text-right'>{currency}{formatPrice(finalTotal)}</p>
             </div>
             <button onClick={e => toast.promise(handlePlaceOrder(e), { loading: 'placing Order...' })} className='w-full bg-slate-700 text-white py-2.5 rounded hover:bg-slate-900 active:scale-95 transition-all'>Place Order</button>
 

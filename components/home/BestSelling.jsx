@@ -6,8 +6,25 @@ import Link from 'next/link'
 import Image from 'next/image'
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react'
 import { assets } from '@/assets/assets'
+import brandApple from '@/assets/brands/brand_apple.png'
+import brandSony from '@/assets/brands/brand_sony.png'
+import brandLg from '@/assets/brands/brand_lg.webp'
+import brandSamsung from '@/assets/brands/brand_samsung.png'
+import brandXbox from '@/assets/brands/brand_xbox.png'
+import brandDell from '@/assets/brands/brand_dell.png'
+import brandAsus from '@/assets/brands/brand_asus.png'
+import brandOneplus from '@/assets/brands/brand_oneplus.png'
 
-const partners = ['Apple', 'Sony', 'LG', 'Samsung', 'Xbox', 'Dell', 'Asus', 'OnePlus']
+const partners = [
+    { name: 'Apple', logo: brandApple, imgClass: 'max-h-8' },
+    { name: 'Sony', logo: brandSony, imgClass: 'max-h-5' },
+    { name: 'LG', logo: brandLg, imgClass: 'max-h-9' },
+    { name: 'Samsung', logo: brandSamsung, imgClass: 'max-h-5' },
+    { name: 'Xbox', logo: brandXbox, imgClass: 'max-h-7' },
+    { name: 'Dell', logo: brandDell, imgClass: 'max-h-7' },
+    { name: 'Asus', logo: brandAsus, imgClass: 'max-h-6' },
+    { name: 'OnePlus', logo: brandOneplus, imgClass: 'max-h-6' },
+]
 
 const BestSelling = () => {
     const products = useSelector(state => state.product.list)
@@ -169,16 +186,26 @@ const BestSelling = () => {
                 <p className='text-xs sm:text-sm text-zinc-500 mt-1.5 max-w-md mx-auto'>
                     Authorized retailer for leading global consumer technology brands.
                 </p>
-                <div className='grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 mt-7'>
-                    {partners.map((brand) => (
-                        <Link
-                            key={brand}
-                            href={`/shop?search=${encodeURIComponent(brand)}`}
-                            className='bg-white border border-zinc-200/80 rounded-xl py-4 px-3 flex items-center justify-center text-sm font-semibold text-zinc-600 hover:text-orange-500 hover:border-orange-300 transition'
-                        >
-                            {brand}
-                        </Link>
-                    ))}
+                <div className='relative mt-8 overflow-hidden py-2'>
+                    <div className='pointer-events-none absolute inset-y-0 left-0 w-12 sm:w-20 bg-gradient-to-r from-[#FAFAFA] to-transparent z-10' />
+                    <div className='pointer-events-none absolute inset-y-0 right-0 w-12 sm:w-20 bg-gradient-to-l from-[#FAFAFA] to-transparent z-10' />
+
+                    <div className='flex w-max gap-4 will-change-transform animate-[marqueeScroll_28s_linear_infinite] hover:[animation-play-state:paused]'>
+                        {[...partners, ...partners].map((brand, idx) => (
+                            <Link
+                                key={`${brand.name}-${idx}`}
+                                href={`/shop?search=${encodeURIComponent(brand.name)}`}
+                                aria-label={brand.name}
+                                className='group shrink-0 w-40 sm:w-44 h-20 bg-white border border-zinc-200/80 rounded-2xl px-6 py-4 flex items-center justify-center shadow-2xs hover:border-orange-300 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300'
+                            >
+                                <Image
+                                    src={brand.logo}
+                                    alt={brand.name}
+                                    className={`${brand.imgClass} w-auto max-w-[115px] object-contain opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-300`}
+                                />
+                            </Link>
+                        ))}
+                    </div>
                 </div>
             </section>
         </div>

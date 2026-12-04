@@ -10,36 +10,59 @@ import toast from "react-hot-toast";
 import { hydrateAuth, logout } from "@/lib/features/auth/authSlice";
 import { hydrateWishlist } from "@/lib/features/wishlist/wishlistSlice";
 import { hydrateAddresses } from "@/lib/features/address/addressSlice";
+import { hydrateCart } from "@/lib/features/cart/cartSlice";
+import { hydrateRecentlyViewed } from "@/lib/features/product/productSlice";
+import { CURRENCY, formatPrice, getBrandName } from "@/lib/utils";
 
 const Navbar = () => {
     const router = useRouter();
     const dispatch = useDispatch();
 
     const [search, setSearch] = useState('')
+    const [searchFocused, setSearchFocused] = useState(false)
     const [categoriesOpen, setCategoriesOpen] = useState(false)
     const dropdownRef = useRef(null)
+    const searchRef = useRef(null)
 
     const cartCount = useSelector(state => state.cart.total)
+    const cartHydrated = useSelector(state => state.cart.hydrated)
     const wishlistCount = useSelector(state => state.wishlist.items.length)
     const { user, isAuthenticated, hydrated } = useSelector(state => state.auth)
     const wishlistHydrated = useSelector(state => state.wishlist.hydrated)
     const addressHydrated = useSelector(state => state.address.hydrated)
+    const catalogProducts = useSelector(state => state.product.list)
+    const recentHydrated = useSelector(state => state.product.recentHydrated)
 
     useEffect(() => {
         if (!hydrated) dispatch(hydrateAuth())
         if (!wishlistHydrated) dispatch(hydrateWishlist())
         if (!addressHydrated) dispatch(hydrateAddresses())
-    }, [dispatch, hydrated, wishlistHydrated, addressHydrated])
+        if (!cartHydrated) dispatch(hydrateCart())
+        if (!recentHydrated) dispatch(hydrateRecentlyViewed())
+    }, [dispatch, hydrated, wishlistHydrated, addressHydrated, cartHydrated, recentHydrated])
 
     useEffect(() => {
         const handleClickOutside = (e) => {
             if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
                 setCategoriesOpen(false)
             }
+            if (searchRef.current && !searchRef.current.contains(e.target)) {
+                setSearchFocused(false)
+            }
         }
         document.addEventListener('mousedown', handleClickOutside)
         return () => document.removeEventListener('mousedown', handleClickOutside)
     }, [])
+
+    const trimmedSearch = search.trim().toLowerCase()
+    const searchMatches = trimmedSearch.length >= 2
+        ? catalogProducts.filter((p) =>
+            p.name.toLowerCase().includes(trimmedSearch) ||
+            p.category.toLowerCase().includes(trimmedSearch) ||
+            getBrandName(p).toLowerCase().includes(trimmedSearch)
+        )
+        : []
+    const topSuggestions = searchMatches.slice(0, 5)
 
     const handleLogout = () => {
         dispatch(logout())
@@ -52,7 +75,7 @@ const Navbar = () => {
     }
 
     return (
-        <nav className="relative bg-white border-b border-zinc-200/80 sticky top-0 z-40">
+        <nav className="bg-white border-b border-zinc-200/80 sticky top-0 z-50">
             <div className="mx-6">
                 {/* Top Row */}
                 <div className="flex items-center justify-between max-w-7xl mx-auto py-3.5 transition-all">
@@ -140,12 +163,81 @@ const Navbar = () => {
                         )}
                     </div>
 
-                    <form onSubmit={handleSearch} className="flex-1 flex items-center text-sm gap-2.5 bg-zinc-100/90 border border-zinc-200/80 px-4 py-2 rounded-xl focus-within:border-orange-500 focus-within:bg-white transition">
-                        <input className="w-full bg-transparent outline-none text-zinc-800 placeholder-zinc-400 text-sm" type="text" placeholder="Search for products, brands and more..." value={search} onChange={(e) => setSearch(e.target.value)} required />
-                        <button type="submit" className="text-zinc-500 hover:text-orange-500 transition cursor-pointer" aria-label="Search">
-                            <Search size={18} />
-                        </button>
-                    </form>
+                    <div ref={searchRef} className="relative flex-1">
+                        <form
+                            onSubmit={(e) => {
+                                setSearchFocused(false)
+                                handleSearch(e)
+                            }}
+                            className="flex items-center text-sm gap-2.5 bg-zinc-100/90 border border-zinc-200/80 px-4 py-2 rounded-xl focus-within:border-orange-500 focus-within:bg-white transition"
+                        >
+                            <input
+                                className="w-full bg-transparent outline-none text-zinc-800 placeholder-zinc-400 text-sm"
+                                type="text"
+                                placeholder="Search for products, brands and more..."
+                                value={search}
+                                onFocus={() => setSearchFocused(true)}
+                                onChange={(e) => {
+                                    setSearch(e.target.value)
+                                    setSearchFocused(true)
+                                }}
+                                onKeyDown={(e) => {
+                                    if (e.key === 'Escape') setSearchFocused(false)
+                                }}
+                                required
+                            />
+                            <button type="submit" className="text-zinc-500 hover:text-orange-500 transition cursor-pointer" aria-label="Search">
+                                <Search size={18} />
+                            </button>
+                        </form>
+
+                        {searchFocused && trimmedSearch.length >= 2 && (
+                            <div className="absolute left-0 right-0 mt-2 bg-white border border-zinc-200 rounded-xl shadow-xl overflow-hidden z-50">
+                                {topSuggestions.length > 0 ? (
+                                    <>
+                                        <div className="divide-y divide-zinc-100">
+                                            {topSuggestions.map((item) => (
+                                                <Link
+                                                    key={item.id}
+                                                    href={`/product/${item.id}`}
+                                                    onClick={() => setSearchFocused(false)}
+                                                    className="flex items-center gap-3 px-4 py-2.5 hover:bg-orange-50/60 transition"
+                                                >
+                                                    <div className="size-10 bg-zinc-100 rounded-lg p-1.5 flex items-center justify-center shrink-0">
+                                                        <Image
+                                                            src={item.images[0]}
+                                                            alt={item.name}
+                                                            width={40}
+                                                            height={40}
+                                                            className="max-h-full max-w-full object-contain mix-blend-multiply"
+                                                        />
+                                                    </div>
+                                                    <div className="flex-1 min-w-0">
+                                                        <p className="text-xs font-semibold text-zinc-800 truncate">{item.name}</p>
+                                                        <p className="text-[11px] text-zinc-400">{getBrandName(item)} • {item.category}</p>
+                                                    </div>
+                                                    <span className="text-xs font-bold text-zinc-900 shrink-0">
+                                                        {CURRENCY}{formatPrice(item.price)}
+                                                    </span>
+                                                </Link>
+                                            ))}
+                                        </div>
+                                        <Link
+                                            href={`/shop?search=${encodeURIComponent(search.trim())}`}
+                                            onClick={() => setSearchFocused(false)}
+                                            className="block text-center text-xs font-semibold text-orange-600 bg-zinc-50 hover:bg-orange-50 py-2.5 border-t border-zinc-100 transition"
+                                        >
+                                            View all {searchMatches.length} results for &ldquo;{search.trim()}&rdquo;
+                                        </Link>
+                                    </>
+                                ) : (
+                                    <div className="px-4 py-4 text-xs text-zinc-500 text-center">
+                                        No products found for &ldquo;{search.trim()}&rdquo;.
+                                    </div>
+                                )}
+                            </div>
+                        )}
+                    </div>
 
                     <div className="hidden lg:flex items-center gap-2 shrink-0">
                         <Link href="/shop?sort=discount" className="text-xs font-medium text-zinc-600 hover:text-zinc-900 px-3 py-2 rounded-xl bg-zinc-100 transition">Flash Deals</Link>

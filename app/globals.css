@@ -12,6 +12,13 @@
 }
 
 @layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+    html,
+    body {
+        font-family: 'Roboto', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
     button {
         cursor: pointer;
     }

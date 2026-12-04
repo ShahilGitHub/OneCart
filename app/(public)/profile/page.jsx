@@ -2,7 +2,7 @@
 import React, { useState } from 'react'
 import Link from 'next/link'
 import { useDispatch, useSelector } from 'react-redux'
-import { LifeBuoy, Lock, LogOut, MapPin, Package, Plus, Trash2, User } from 'lucide-react'
+import { ArrowRight, LogOut, MapPin, Package, Plus, ShieldCheck, ShoppingBag, Trash2, User } from 'lucide-react'
 import toast from 'react-hot-toast'
 import { logout } from '@/lib/features/auth/authSlice'
 import { removeAddress, setDefaultAddress } from '@/lib/features/address/addressSlice'
@@ -16,21 +16,72 @@ export default function ProfilePage() {
 
     if (hydrated && !isAuthenticated) {
         return (
-            <div className="min-h-[65vh] mx-6 flex items-center justify-center">
-                <div className="max-w-md w-full bg-white border border-zinc-200/80 rounded-3xl p-8 text-center shadow-xs">
-                    <div className="mx-auto size-12 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center mb-4">
-                        <Lock size={22} />
-                    </div>
-                    <h1 className="text-xl font-semibold text-zinc-900">Sign In Required</h1>
-                    <p className="text-sm text-zinc-500 mt-2">
-                        Please sign in to view your OneCart profile, saved addresses, and order history.
+            <div className="min-h-[75vh] bg-[#FAFAFA] py-12 px-6">
+                <div className="max-w-4xl mx-auto">
+                    <p className="text-xs text-zinc-400 mb-4">
+                        <Link href="/" className="hover:text-zinc-700">Home</Link>
+                        <span className="mx-2">/</span>
+                        <span className="text-zinc-700 font-medium">Your Account</span>
                     </p>
-                    <Link
-                        href="/auth?redirect=/profile"
-                        className="inline-block mt-6 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-7 py-2.5 rounded-full transition"
-                    >
-                        Sign In
-                    </Link>
+
+                    <div className="bg-white border border-zinc-200/80 rounded-3xl p-8 sm:p-12 shadow-2xs grid grid-cols-1 md:grid-cols-5 gap-8 items-center">
+                        <div className="md:col-span-3 space-y-4">
+                            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-orange-600 bg-orange-50 px-3 py-1 rounded-full">
+                                <User size={13} /> OneCart Account
+                            </span>
+                            <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
+                                Your orders, addresses &amp; wishlist in one place
+                            </h1>
+                            <p className="text-sm text-zinc-500 leading-relaxed">
+                                Sign in to manage your saved delivery addresses, track orders, and access faster checkout across devices.
+                            </p>
+                            <div className="flex flex-wrap items-center gap-3 pt-2">
+                                <Link
+                                    href="/auth?redirect=/profile"
+                                    className="inline-flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white text-sm font-semibold px-6 py-3 rounded-full shadow-xs transition"
+                                >
+                                    <span>Sign in to your account</span>
+                                    <ArrowRight size={15} />
+                                </Link>
+                                <Link
+                                    href="/shop"
+                                    className="inline-flex items-center gap-2 bg-zinc-100 hover:bg-zinc-200/70 text-zinc-800 text-sm font-medium px-6 py-3 rounded-full transition"
+                                >
+                                    Browse Store
+                                </Link>
+                            </div>
+                        </div>
+
+                        <div className="md:col-span-2 bg-[#FAFAFA] border border-zinc-200/70 rounded-2xl p-5 space-y-4">
+                            <div className="flex items-start gap-3">
+                                <div className="size-9 rounded-xl bg-white border border-zinc-200/80 flex items-center justify-center text-orange-500 shrink-0">
+                                    <MapPin size={17} />
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-zinc-900">Saved Addresses</p>
+                                    <p className="text-[11px] text-zinc-500 mt-0.5">1-click delivery selection at checkout.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                                <div className="size-9 rounded-xl bg-white border border-zinc-200/80 flex items-center justify-center text-orange-500 shrink-0">
+                                    <Package size={17} />
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-zinc-900">Order History</p>
+                                    <p className="text-[11px] text-zinc-500 mt-0.5">Review past purchases &amp; payment status.</p>
+                                </div>
+                            </div>
+                            <div className="flex items-start gap-3">
+                                <div className="size-9 rounded-xl bg-white border border-zinc-200/80 flex items-center justify-center text-orange-500 shrink-0">
+                                    <ShieldCheck size={17} />
+                                </div>
+                                <div>
+                                    <p className="text-xs font-semibold text-zinc-900">Priority Support</p>
+                                    <p className="text-[11px] text-zinc-500 mt-0.5">Raise &amp; track issues with reference IDs.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         )
@@ -138,15 +189,15 @@ export default function ProfilePage() {
                     <div className="bg-white border border-zinc-200/80 rounded-2xl p-6 flex flex-col justify-between">
                         <div>
                             <h2 className="text-base font-semibold text-zinc-900 mb-2">Quick Actions</h2>
-                            <p className="text-xs text-zinc-500 mb-4">Manage your orders or report an issue via PROOFLOOP.</p>
+                            <p className="text-xs text-zinc-500 mb-4">Manage your orders and explore the store.</p>
                         </div>
                         <div className="space-y-3">
                             <Link href="/orders" className="w-full flex items-center justify-between bg-[#F7F7F8] hover:bg-zinc-100 px-4 py-3 rounded-xl text-sm font-medium text-zinc-800 transition">
                                 <span className="flex items-center gap-2"><Package size={16} className="text-orange-500" /> View Order History</span>
                                 <span className="text-xs text-zinc-400">→</span>
                             </Link>
-                            <Link href="/support" className="w-full flex items-center justify-between bg-[#F7F7F8] hover:bg-zinc-100 px-4 py-3 rounded-xl text-sm font-medium text-zinc-800 transition">
-                                <span className="flex items-center gap-2"><LifeBuoy size={16} className="text-orange-500" /> Report Issue (PROOFLOOP)</span>
+                            <Link href="/shop" className="w-full flex items-center justify-between bg-[#F7F7F8] hover:bg-zinc-100 px-4 py-3 rounded-xl text-sm font-medium text-zinc-800 transition">
+                                <span className="flex items-center gap-2"><ShoppingBag size={16} className="text-orange-500" /> Continue Shopping</span>
                                 <span className="text-xs text-zinc-400">→</span>
                             </Link>
                         </div>
