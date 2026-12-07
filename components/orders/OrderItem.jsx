@@ -1,7 +1,6 @@
 'use client'
 import Image from "next/image";
 import { DotIcon } from "lucide-react";
-import Link from "next/link";
 import { useSelector } from "react-redux";
 import Rating from "@/components/ui/Rating";
 import { useState } from "react";
@@ -84,12 +83,6 @@ const OrderItem = ({ order }) => {
                         <DotIcon size={10} className="scale-250" />
                         {statusText.split('_').join(' ').toLowerCase()}
                     </div>
-                    <Link
-                        href={`/support?orderId=${order.id}`}
-                        className="inline-block text-xs font-medium text-orange-500 hover:underline mt-1"
-                    >
-                        Report Issue
-                    </Link>
                 </td>
             </tr>
             {/* Mobile */}
@@ -103,12 +96,6 @@ const OrderItem = ({ order }) => {
                         <span className='text-center px-4 py-1.5 rounded bg-green-100 text-green-700 capitalize text-xs'>
                             {statusText.replace(/_/g, ' ').toLowerCase()}
                         </span>
-                        <Link
-                            href={`/support?orderId=${order.id}`}
-                            className="text-xs font-medium text-orange-500 hover:underline"
-                        >
-                            Report Issue
-                        </Link>
                     </div>
                 </td>
             </tr>
